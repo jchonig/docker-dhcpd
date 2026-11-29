@@ -1,13 +1,14 @@
 # docker-dhcpd
+
 A container running [ISC DHCP Server](https://www.isc.org/dhcp/).
 
 Image hosted at: `ghcr.io/jchonig/dhcpd`
 
-# Usage
+## Usage
 
-## docker
+### docker
 
-```
+```sh
 docker create \
   --name=dhcpd \
   -e TZ=Europe/London \
@@ -24,7 +25,7 @@ docker create \
 
 Compatible with docker-compose v2 schemas.
 
-```
+```yaml
 ---
 version: "2"
 services:
@@ -33,11 +34,11 @@ services:
     container_name: dhcpd
     environment:
       - TZ=Europe/London
-	  - DHCP_IF=eth0
+      - DHCP_IF=eth0
     volumes:
       - </path/to/appdata/config>:/config
-	  - dhcpd_data:/data
-	network_mode: host
+      - dhcpd_data:/data
+    network_mode: host
     ports:
       - 69
     restart: unless-stopped
@@ -48,39 +49,52 @@ volumes:
   dhcpd_data
 ```
 
-# Parameters
+## Parameters
 
-## Ports (--expose)
+### Ports (--expose)
 
 | Port    | Function            |
 | ------  | --------            |
 | 69/udp  | DHCPD port          |
 | 547/udp | DHCPv6 port         |
 | 647/tcp | DHCPD failover port |
-|         |                     |
 
-## Environment Variables (-e)
+### Environment Variables (-e)
 
-| Env         | Function                              |
-|-------------|---------------------------------------|
-| PUID=1000   | for UserID                            |
-| PGID=1000   | for GroupID                           |
-| TZ=UTC      | Specify a timezone to use, e.g. UTC   |
-| DHCP_IF=    | Default interface for isc-dhcp-server |
-| DHCP_V6=    | Set to `true` to run DHCPv6 instead of DHCPv4 |
-|             |                                       |
+| Env       | Function                                      |
+|-----------|-----------------------------------------------|
+| PUID=1000 | for UserID                                    |
+| PGID=1000 | for GroupID                                   |
+| TZ=UTC    | Specify a timezone to use, e.g. UTC           |
+| DHCP_IF=  | Default interface for isc-dhcp-server         |
+| DHCP_V6=  | Set to `true` to run DHCPv6 instead of DHCPv4 |
 
-## Volume Mappings (-v)
+### Volume Mappings (-v)
 
 | Volume  | Function                                     |
 |---------|----------------------------------------------|
 | /config | All the config files reside here             |
 | /data   | Persistent volume containing the leases file |
 
+### Application Setup
 
-# Application Setup
+- Environment variables can also be passed in a file named `env` in
+  the `config` directory. This file is sourced by the shell.
+- /config will be monitored for changes.  Then these occur, the
+  dhcp-server daemon will be restarted.
 
-  * Environment variables can also be passed in a file named `env` in
-    the `config` directory. This file is sourced by the shell.
-  * /config will be monitored for changes.  Then these occur, the
-    dhcp-server daemon will be restarted.
+## Updates and security
+
+- [Renovate](https://docs.renovatebot.com) opens pull requests for new
+  base images (the lsiobase image is pinned by digest, so each rebuild
+  of it is a pull request) and GitHub Actions versions. CI builds
+  those pull requests but doesn't publish an image for Renovate's
+  branches.
+- The weekly scheduled build only builds and pushes when the published
+  image has Ubuntu package updates; the image runs `apt-get upgrade`
+  when it is built. Run the Build and Push workflow by hand with
+  `force` to push anyway.
+- A scan runs [Trivy](https://trivy.dev) daily, and after each build
+  from `master`, on the published image, and reports fixable HIGH and
+  CRITICAL vulnerabilities in the repository's Security tab. The scan
+  fails while any are found; a rebuild fixes them.

@@ -12,9 +12,8 @@ Image hosted at: `ghcr.io/jchonig/dhcpd`
 docker create \
   --name=dhcpd \
   -e TZ=Europe/London \
-  -i DHCP_IF=eth0 \
+  -e DHCP_IF=eth0 \
   --net host \
-  --ports 69/udp \
   --restart unless-stopped \
   -v ./config:/config \
   -v ./data:/data \
@@ -29,7 +28,7 @@ Compatible with docker-compose v2 schemas.
 ---
 version: "2"
 services:
-  monit:
+  dhcpd:
     image: ghcr.io/jchonig/dhcpd
     container_name: dhcpd
     environment:
@@ -39,8 +38,6 @@ services:
       - </path/to/appdata/config>:/config
       - dhcpd_data:/data
     network_mode: host
-    ports:
-      - 69
     restart: unless-stopped
 
 ...
@@ -55,9 +52,12 @@ volumes:
 
 | Port    | Function            |
 | ------  | --------            |
-| 69/udp  | DHCPD port          |
+| 67/udp  | DHCPD port          |
 | 547/udp | DHCPv6 port         |
 | 647/tcp | DHCPD failover port |
+
+dhcpd needs host networking (`--net host`) to receive DHCP broadcasts,
+so these ports are documentation only and aren't published with `-p`.
 
 ### Environment Variables (-e)
 
@@ -78,9 +78,12 @@ volumes:
 
 ### Application Setup
 
+- If `/config/dhcpd.conf` (or `/config/dhcpd6.conf` with `DHCP_V6=true`)
+  doesn't exist, the Ubuntu default is installed there as a starting
+  point. It has no subnets, so dhcpd won't start until you add one.
 - Environment variables can also be passed in a file named `env` in
   the `config` directory. This file is sourced by the shell.
-- /config will be monitored for changes.  Then these occur, the
+- /config will be monitored for changes.  When these occur, the
   dhcp-server daemon will be restarted.
 
 ## Updates and security

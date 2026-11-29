@@ -3,7 +3,7 @@ FROM lsiobase/ubuntu:jammy@sha256:ff3dd84927f4bab538983d82cd8a0df7fd528d5d008753
 ARG DEBIAN_FRONTEND=noninteractive
 
 ENV \
-        DHCPD_IF= \
+	DHCP_IF= \
 	DHCP_V6= \
 	TZ=UTC
 
@@ -22,7 +22,7 @@ echo "*** install utilities needed ****" && \
 # Add configuration files
 COPY root /
 
-EXPOSE 69/udp
+EXPOSE 67/udp
 EXPOSE 647/tcp
 EXPOSE 547/udp
 

@@ -93,7 +93,7 @@ so these ports are documentation only and aren't published with `-p`.
   of it is a pull request) and GitHub Actions versions. CI builds
   those pull requests but doesn't publish an image for Renovate's
   branches.
-- The weekly scheduled build only builds and pushes when the published
+- The daily scheduled build only builds and pushes when the published
   image has Ubuntu package updates; the image runs `apt-get upgrade`
   when it is built. Run the Build and Push workflow by hand with
   `force` to push anyway.

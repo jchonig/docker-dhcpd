@@ -20,7 +20,7 @@ echo "*** install utilities needed ****" && \
 	rm -rf /var/lib/apt/lists/*
 
 # Add configuration files
-COPY root /
+COPY --chmod=u=rwX,go=rX root /
 
 EXPOSE 67/udp
 EXPOSE 647/tcp

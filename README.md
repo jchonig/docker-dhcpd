@@ -101,3 +101,7 @@ so these ports are documentation only and aren't published with `-p`.
   from `master`, on the published image, and reports fixable HIGH and
   CRITICAL vulnerabilities in the repository's Security tab. The scan
   fails while any are found; a rebuild fixes them.
+- The image removes `/usr/bin/pebble`, which the ubuntu base image
+  ships outside dpkg. Nothing in the image uses it, and since
+  `apt-get upgrade` can't update it, its Go vulnerabilities would
+  otherwise fail the scan until Canonical rebuilt the base image.
